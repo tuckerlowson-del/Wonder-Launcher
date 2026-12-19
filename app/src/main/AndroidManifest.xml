@@ -5,6 +5,7 @@
     <application
         android:allowBackup="true"
         android:label="Wonder Launcher"
+        android:icon="@drawable/ic_wonder"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:usesCleartextTraffic="false">
         <activity
