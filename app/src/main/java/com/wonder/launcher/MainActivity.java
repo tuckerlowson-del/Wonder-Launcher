@@ -85,6 +85,7 @@ public class MainActivity extends Activity {
         prefs = getSharedPreferences("wonder_launcher", MODE_PRIVATE);
         widgetManager = AppWidgetManager.getInstance(this);
         widgetHost = new AppWidgetHost(this, HOST_ID);
+        try { widgetHost.startListening(); } catch (Exception ignored) {}
         setSystemBars();
         loadApps();
         showHome();
@@ -697,6 +698,8 @@ public class MainActivity extends Activity {
         super.onResume();
         try { widgetHost.startListening(); } catch (Exception ignored) {}
         loadApps();
+        if (clockText != null) { handler.removeCallbacks(clockTick); handler.post(clockTick); }
+        if (widgetShelf != null && !drawerOpen && !settingsOpen) addSavedWidgets();
         if (drawerOpen && drawerGrid != null) populateDrawer(drawerSearch == null ? "" : drawerSearch.getText().toString());
     }
 
