@@ -1,4 +1,4 @@
-name: Build and Release Wonder Launcher DEV BUILD V3
+name: Build and Release Wonder Launcher DEV BUILD V4
 
 on:
   push:
@@ -25,25 +25,25 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Build V3 APK
+      - name: Build V4 APK
         run: gradle --no-daemon clean assembleDebug
       - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/Wonder-Launcher-DEV-BUILD-V3.apk
+        run: cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/Wonder-Launcher-DEV-BUILD-V4.apk
       - name: Upload APK as workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Wonder-Launcher-DEV-BUILD-V3
-          path: app/build/outputs/apk/debug/Wonder-Launcher-DEV-BUILD-V3.apk
+          name: Wonder-Launcher-DEV-BUILD-V4
+          path: app/build/outputs/apk/debug/Wonder-Launcher-DEV-BUILD-V4.apk
           if-no-files-found: error
           retention-days: 30
       - name: Publish APK to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('build-{0}', github.run_number) }}
-          name: Wonder Launcher DEV BUILD V3 - build ${{ github.run_number }}
+          name: Wonder Launcher DEV BUILD V4 - build ${{ github.run_number }}
           target_commitish: ${{ github.sha }}
           body: |
-            Wonder Launcher DEV BUILD V3.
+            Wonder Launcher DEV BUILD V4.
 
             - Redesigned iOS-inspired home screen with wallpaper-backed translucent panels.
             - App Library with installed app icons and search.
@@ -51,6 +51,6 @@ jobs:
             - Control Centre-style brightness and media-volume controls.
             - Appearance and launcher settings screens.
             - One APK targeting Android 8.1+ for the Hisense U70 and Stylo Aurora.
-          files: app/build/outputs/apk/debug/Wonder-Launcher-DEV-BUILD-V3.apk
+          files: app/build/outputs/apk/debug/Wonder-Launcher-DEV-BUILD-V4.apk
           generate_release_notes: true
           make_latest: true
