@@ -1,84 +1,100 @@
-# Wonder Launcher — DEV BUILD V2
+# Wonder Launcher — DEV BUILD V3
 
-An Android home launcher inspired by Apple's iOS 26 visual language, with a Liquid Glass-inspired presentation. This is an independent Android implementation, not Apple's software.
+Wonder Launcher is an independent Android home-screen replacement built around an iPhone-inspired layout and a restrained Liquid Glass visual direction. It is not Apple's software and does not replace Android's system-owned lock screen or notification shade.
 
-**Target devices:** Hisense U70 (Android 8.1) and Stylo Aurora (Android 14).  
+**Target devices:** Hisense U70 (Android 8.1) and Stylo Aurora (Android 14)  
 **Application ID:** `com.wonder.launcher`  
-**Version:** `2.0.0-dev.2`  
-**Minimum Android:** 8.0 (API 26)
+**Version:** `3.0.0-dev.3`  
+**Minimum Android:** 8.0 (API 26)  
+**Distribution:** One debug APK for both devices, published through GitHub Releases.
 
-## DEV BUILD V2 improvements
+## DEV BUILD V3 visual rebuild
 
-- Wallpaper-backed home screen, with translucent glass-style functional panels and subtle highlight borders.
-- iOS-inspired date and live clock header, compact Dynamic Island-inspired pill, widget cards and dock.
-- Real installed app icons in favourites and the App Library.
-- Searchable App Library with direct app launching.
-- Native Android widget hosting through `AppWidgetHost`: add widgets from the system widget picker, display them on the home screen and remove them with a long press.
-- Control Centre-style panel with working media volume and system brightness control (requires the user to grant Modify system settings access).
-- Wi-Fi, Bluetooth, airplane-mode and battery shortcuts that open the relevant Android settings screens.
-- Settings screen with appearance, widget, App Library, Control Centre and default-home shortcuts.
+V3 changes the home-screen composition rather than simply adding more translucent cards:
+
+- Compact clock and date header.
+- Centered Dynamic-Island-inspired pill.
+- Two compact glanceable clock and calendar cards.
+- Four-column app grid with up to 16 favourite apps, real installed app icons and labels.
+- Rounded icon masks, consistent spacing and a wallpaper-first layout.
+- Bottom search capsule that opens the searchable App Library.
+- Floating translucent four-app dock.
+- Clear, regular and tinted glass appearance settings.
+- Cleaner Settings page and updated V3 branding.
+
+## Retained Android features
+
+- Search and launch installed apps from the App Library.
+- Host real Android widgets through `AppWidgetHost`; add them through the Android widget picker and long-press a widget to remove it.
+- Control Centre-style panel with media volume and screen brightness controls.
+- Brightness changes require the user to grant Modify system settings access.
+- Wi-Fi, Bluetooth, airplane mode and battery shortcuts open the appropriate Android settings screens.
 - Wallpaper picker shortcut.
-- One APK for both supported devices.
+- Set Wonder Launcher as the default Home app.
 
-## Design research and implementation decisions
+## Design research
 
-The visual direction follows Apple's published iOS 26 Liquid Glass principles:
+V3's layout draws on Apple's published iOS 26 design principles and studies how other Android launchers organize their interfaces. The goal is to reproduce the visual hierarchy and interaction patterns, not to copy proprietary code or assets.
 
-- Liquid Glass is a functional layer for controls and navigation, not a material to cover every content surface.
-- Translucent controls should allow wallpaper/content to remain visible while maintaining contrast.
-- Use restrained edge highlights, rounded geometry, hierarchy and simple, consistent icon presentation.
-- Use stronger, more opaque material treatment where labels or controls need legibility.
+- [Apple — iOS 26 and Liquid Glass](https://www.apple.com/newsroom/2025/06/apple-elevates-the-iphone-experience-with-ios-26/)
+- [Apple — Liquid Glass design introduction](https://www.apple.com/newsroom/2025/06/apple-introduces-a-delightful-and-elegant-new-software-design/)
+- [Apple Human Interface Guidelines — Materials](https://developer.apple.com/design/human-interface-guidelines/materials)
+- [Apple Human Interface Guidelines — App icons](https://developer.apple.com/design/human-interface-guidelines/app-icons)
+- [Apple Human Interface Guidelines — Widgets](https://developer.apple.com/design/human-interface-guidelines/widgets)
+- [Cristal: Liquid Glass OS](https://play.google.com/store/apps/details?id=com.repotools.cristal)
+- [Glass OS](https://glass-os.app/touchscreen)
+- [Liquid Glass Launcher OS 27](https://play.google.com/store/apps/details?id=launcher.os27.liquid.glass)
+- [Niagara Launcher](https://play.google.com/store/apps/details?id=bitpit.launcher)
 
-Primary references:
-- [Apple: Liquid Glass overview](https://developer.apple.com/documentation/technologyoverviews/liquid-glass)
-- [Apple: Human Interface Guidelines — Materials](https://developer.apple.com/design/human-interface-guidelines/materials)
-- [Apple: Human Interface Guidelines — App icons](https://developer.apple.com/design/human-interface-guidelines/app-icons)
-- [Apple: Human Interface Guidelines — Widgets](https://developer.apple.com/design/human-interface-guidelines/widgets)
-- [Apple: Meet Liquid Glass — WWDC25](https://developer.apple.com/videos/play/wwdc2025/219/)
-- [Android: AppWidgetHost](https://developer.android.com/reference/android/appwidget/AppWidgetHost)
-- [Android: NotificationListenerService](https://developer.android.com/reference/android/service/notification/NotificationListenerService)
-- [Android: Application overlay windows](https://developer.android.com/reference/android/view/WindowManager.LayoutParams#TYPE_APPLICATION_OVERLAY)
+### Design principles applied
 
-## Platform constraints
+- Use the wallpaper as the main visual canvas.
+- Keep app icons in a consistent grid and use labels sparingly.
+- Reserve translucent material for floating controls, search, widgets and the dock.
+- Use layered highlights, rounded geometry and adaptive opacity while protecting text contrast.
+- Keep the App Library searchable and separate from the primary home screen.
+- Keep widgets glanceable and let Android's real widget providers supply their content.
 
-- Android 8.1 does not provide the Android 12+ `RenderEffect` API. V2 therefore uses wallpaper-backed translucency and layered highlights as a compatible fallback rather than pretending to provide system-level live backdrop refraction.
-- The V2 Dynamic Island-inspired pill is a launcher UI element; it is not yet a system-wide live notification surface.
-- Android protects the actual lock screen and system notification shade. A normal launcher cannot replace these system-owned surfaces.
-- The brightness slider requires the user to grant Modify system settings access. Android may open the special-access settings page.
-- Wi-Fi and Bluetooth shortcuts open Android's settings panels; they do not silently toggle restricted system radios.
-- Real Android home-screen widgets are hosted through the platform widget APIs. Widget availability and layout depend on each installed widget provider and device.
-- Full system-wide notification mirroring, media-session activities, lock-screen replacement, and an always-on overlay are not part of this V2 build yet.
-- The app is currently distributed as a debug APK, not a Play Store-signed production release.
+## Platform and visual limitations
+
+- Android 8.1 does not provide the Android 12+ `RenderEffect` API. The compatible glass treatment therefore uses translucent gradients and highlights rather than claiming true live optical refraction.
+- Android 14 can support more advanced rendering APIs, but V3 currently uses the shared compatible material treatment on both devices.
+- The Dynamic-Island-inspired pill is currently a launcher element, not a system-wide live activity surface.
+- The real Android lock screen and notification shade remain controlled by Android.
+- The Control Centre's Wi-Fi and Bluetooth tiles open system settings; they do not silently toggle restricted system radios.
+- Brightness control requires the user to grant special Modify system settings access.
+- App drag-and-drop, editable folders, notification mirroring, live media activities, and a replacement lock screen are not implemented in V3.
+- The APK is a debug build, not a Play Store production-signed release.
 
 ## Build locally
 
 Requires JDK 17 and Gradle 8.7.
 
-~~~bash
+```bash
 gradle --no-daemon clean assembleDebug
-~~~
+```
 
 Output: `app/build/outputs/apk/debug/app-debug.apk`
 
 ## Automatic APK releases
 
-Every push to `main`, every `v*` tag, and manual workflow dispatch runs the Android build. Successful builds upload the APK as an Actions artifact and attach it to a GitHub Release.
+Every push to `main`, every `v*` tag, and manual workflow dispatch runs the Android build. A successful workflow uploads the APK as an Actions artifact and attaches it to a GitHub Release.
 
-- [Repository](https://github.com/tuckerlowson-del/Wonder-Launcher)
-- [Actions](https://github.com/tuckerlowson-del/Wonder-Launcher/actions)
-- [Releases](https://github.com/tuckerlowson-del/Wonder-Launcher/releases)
+- **Repository:** https://github.com/tuckerlowson-del/Wonder-Launcher
+- **Actions:** https://github.com/tuckerlowson-del/Wonder-Launcher/actions
+- **Releases:** https://github.com/tuckerlowson-del/Wonder-Launcher/releases
 
 ## Install
 
-1. Download `Wonder-Launcher-DEV-BUILD-V2.apk` from the latest release.
-2. Install it on either Android device.
+1. Download `Wonder-Launcher-DEV-BUILD-V3.apk` from the latest successful release.
+2. Install the APK on either supported Android device.
 3. Press Home and select **Wonder Launcher** as the default Home app.
-4. Open Settings inside Wonder Launcher to configure the experience.
-5. To add widgets, tap **Add widgets** and choose from the Android widget picker.
+4. Open Wonder Launcher Settings to choose a glass style and configure the launcher.
+5. Use **+ Add** in the Widgets area to open Android's widget picker.
 
 ## Project structure
 
-- `app/src/main/java/com/wonder/launcher/MainActivity.java` — launcher UI, App Library, Control Centre, settings and widget host.
+- `app/src/main/java/com/wonder/launcher/MainActivity.java` — home screen, App Library, Control Centre, settings and widget host.
 - `app/src/main/AndroidManifest.xml` — launcher registration and permissions.
 - `app/build.gradle` — Android build and version configuration.
 - `.github/workflows/android-release.yml` — automated APK build and release.
