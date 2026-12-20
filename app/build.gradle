@@ -10,7 +10,7 @@ android {
         applicationId 'com.wonder.launcher'
         minSdk 26
         targetSdk 28
-        versionCode 3
-        versionName '3.0.0-dev.3'
+        versionCode 4
+        versionName '4.0.0-dev.4'
     }
 }
