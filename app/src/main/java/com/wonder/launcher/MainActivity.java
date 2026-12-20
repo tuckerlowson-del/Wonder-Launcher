@@ -58,6 +58,7 @@ public class MainActivity extends Activity {
     private LinearLayout homeContent;
     private LinearLayout widgetShelf;
     private TextView clockText;
+    private TextView widgetClockText;
     private TextView dateText;
     private TextView islandText;
     private EditText drawerSearch;
@@ -77,6 +78,7 @@ public class MainActivity extends Activity {
         @Override public void run() {
             if (clockText != null) clockText.setText(new SimpleDateFormat("h:mm", Locale.getDefault()).format(new Date()));
             if (dateText != null) dateText.setText(new SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(new Date()));
+            if (widgetClockText != null) widgetClockText.setText(new SimpleDateFormat("h:mm", Locale.getDefault()).format(new Date()));
             handler.postDelayed(this, 15000);
         }
     };
@@ -280,8 +282,8 @@ public class MainActivity extends Activity {
         LinearLayout clock = glassPanel(92, 23);
         clock.setPadding(dp(14), dp(9), dp(12), dp(8));
         clock.addView(text("TIME", 9, Color.argb(210,255,255,255), true));
-        TextView clockPreview = text("", 27, white, false);
-        clock.addView(clockPreview);
+        widgetClockText = text("", 27, white, false);
+        clock.addView(widgetClockText);
         clock.addView(text("Local time", 10, Color.argb(220,255,255,255), false));
         LinearLayout.LayoutParams clockLp = new LinearLayout.LayoutParams(0, dp(91), 1);
         cards.addView(clock, clockLp);
