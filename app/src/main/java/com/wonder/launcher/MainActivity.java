@@ -67,6 +67,7 @@ public class MainActivity extends Activity {
     private boolean drawerOpen;
     private boolean settingsOpen;
     private boolean controlOpen;
+    private boolean widgetListening;
     private int pendingWidgetId = -1;
     private AppWidgetHost widgetHost;
     private AppWidgetManager widgetManager;
@@ -85,7 +86,7 @@ public class MainActivity extends Activity {
         prefs = getSharedPreferences("wonder_launcher", MODE_PRIVATE);
         widgetManager = AppWidgetManager.getInstance(this);
         widgetHost = new AppWidgetHost(this, HOST_ID);
-        try { widgetHost.startListening(); } catch (Exception ignored) {}
+        startWidgetListening();
         setSystemBars();
         loadApps();
         showHome();
@@ -694,9 +695,20 @@ public class MainActivity extends Activity {
         return super.onKeyDown(keyCode, event);
     }
 
+    private void startWidgetListening() {
+        if (widgetListening) return;
+        try { widgetHost.startListening(); widgetListening = true; } catch (Exception ignored) {}
+    }
+
+    private void stopWidgetListening() {
+        if (!widgetListening) return;
+        try { widgetHost.stopListening(); } catch (Exception ignored) {}
+        widgetListening = false;
+    }
+
     @Override protected void onResume() {
         super.onResume();
-        try { widgetHost.startListening(); } catch (Exception ignored) {}
+        startWidgetListening();
         loadApps();
         if (clockText != null) { handler.removeCallbacks(clockTick); handler.post(clockTick); }
         if (widgetShelf != null && !drawerOpen && !settingsOpen) addSavedWidgets();
@@ -705,7 +717,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onPause() {
         super.onPause();
-        try { widgetHost.stopListening(); } catch (Exception ignored) {}
+        stopWidgetListening();
         handler.removeCallbacks(clockTick);
     }
 }
