@@ -114,11 +114,14 @@ public class MainActivity extends Activity {
     }
 
     private GradientDrawable glass(int alpha, int radius) {
+        int style = prefs == null ? 1 : prefs.getInt("glass_style", 1);
+        int opacity = style == 0 ? Math.max(30, alpha - 55) : style == 2 ? Math.min(225, alpha + 55) : alpha;
+        int top = Color.argb(Math.min(245, opacity + 34), 250, 252, 255);
+        int bottom = Color.argb(opacity, 215, 226, 245);
         GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            new int[]{Color.argb(Math.min(255, alpha + 22), 255, 255, 255),
-                      Color.argb(alpha, 225, 235, 255)});
+            new int[]{top, bottom});
         d.setCornerRadius(dp(radius));
-        d.setStroke(dp(1), Color.argb(115, 255, 255, 255));
+        d.setStroke(dp(1), Color.argb(style == 0 ? 95 : 155, 255, 255, 255));
         return d;
     }
 
@@ -192,69 +195,77 @@ public class MainActivity extends Activity {
         settingsOpen = false;
         controlOpen = false;
         root = column();
+        root.setClipToPadding(false);
         applyBackdrop(root);
         setContentView(root);
 
         LinearLayout top = row();
-        top.setPadding(dp(22), dp(42), dp(22), dp(10));
+        top.setPadding(dp(22), dp(34), dp(20), dp(7));
         LinearLayout dateBlock = column();
-        dateText = text("", 13, white, true);
+        clockText = text("", 28, white, true);
+        dateText = text("", 12, white, true);
+        dateBlock.addView(clockText);
         dateBlock.addView(dateText);
-        dateBlock.addView(text("DEV BUILD V2", 10, Color.argb(205, 255, 255, 255), false));
-        top.addView(dateBlock, new LinearLayout.LayoutParams(0, dp(44), 1));
-        Button control = roundButton("☷", 44);
+        top.addView(dateBlock, new LinearLayout.LayoutParams(0, dp(54), 1));
+        Button control = roundButton("☷", 42);
+        top.addView(control, lp(44, 44));
         control.setOnClickListener(v -> showControlCentre());
-        top.addView(control);
-        Button settings = roundButton("⚙", 44);
+        Button settings = roundButton("⚙", 42);
         LinearLayout.LayoutParams settingsLp = lp(44, 44);
-        settingsLp.leftMargin = dp(9);
+        settingsLp.leftMargin = dp(8);
         top.addView(settings, settingsLp);
         settings.setOnClickListener(v -> showSettings());
         root.addView(top);
 
         LinearLayout islandWrap = row();
         islandWrap.setGravity(Gravity.CENTER);
-        TextView island = text("●   Wonder", 12, white, true);
+        TextView island = text("●   Wonder", 11, white, true);
         island.setGravity(Gravity.CENTER);
-        island.setPadding(dp(22), dp(10), dp(22), dp(10));
-        island.setBackground(rounded(Color.rgb(4, 6, 12), 28));
-        island.setElevation(dp(8));
+        island.setPadding(dp(22), dp(8), dp(22), dp(8));
+        island.setBackground(rounded(Color.rgb(5, 7, 12), 28));
+        island.setElevation(dp(9));
         islandText = island;
         island.setOnClickListener(v -> showIslandPanel());
-        islandWrap.addView(island);
-        root.addView(islandWrap, lp(-1, 48));
+        islandWrap.addView(island, lp(132, 34));
+        root.addView(islandWrap, lp(-1, 42));
 
         ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(false);
         scroll.setClipToPadding(false);
         homeContent = column();
-        homeContent.setPadding(dp(20), dp(8), dp(20), dp(18));
+        homeContent.setPadding(dp(18), dp(5), dp(18), dp(10));
         scroll.addView(homeContent);
         root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
 
         buildWidgetArea();
-        homeContent.addView(sectionTitle("Favourites"));
         addFavouriteGrid();
 
-        Button library = wideButton("App Library     ›");
-        library.setOnClickListener(v -> showDrawer(""));
-        homeContent.addView(library, lp(-1, 48));
+        Button search = wideButton("⌕    Search");
+        search.setTextSize(14);
+        search.setGravity(Gravity.CENTER);
+        search.setOnClickListener(v -> showDrawer(""));
+        LinearLayout.LayoutParams searchLp = lp(-1, 39);
+        searchLp.setMargins(dp(24), dp(3), dp(24), dp(7));
+        root.addView(search, searchLp);
 
         LinearLayout dock = row();
         dock.setGravity(Gravity.CENTER);
-        dock.setPadding(dp(10), dp(9), dp(10), dp(9));
-        dock.setBackground(glass(105, 32));
-        String[] dockNames = {"Phone", "Messages", "Browser", "Camera"};
-        String[] dockPkgs = {"com.google.android.dialer", "com.google.android.apps.messaging",
-            "com.android.chrome", "com.android.camera2"};
-        for (int i = 0; i < dockNames.length; i++) {
-            final String pkg = dockPkgs[i];
-            LinearLayout tile = appTile(findApp(pkg), dockNames[i], true);
-            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, dp(68), 1);
+        dock.setPadding(dp(8), dp(8), dp(8), dp(8));
+        dock.setBackground(glass(120, 30));
+        String[][] dockApps = {
+            {"Phone", "com.google.android.dialer"},
+            {"Messages", "com.google.android.apps.messaging"},
+            {"Browser", "com.android.chrome"},
+            {"Camera", "com.android.camera2"}
+        };
+        for (String[] item : dockApps) {
+            LinearLayout tile = appTile(findApp(item[1]), item[0], true);
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, dp(58), 1);
             p.setMargins(dp(3), 0, dp(3), 0);
             dock.addView(tile, p);
         }
         LinearLayout dockWrap = column();
-        dockWrap.setPadding(dp(18), dp(3), dp(18), dp(17));
+        dockWrap.setPadding(dp(20), 0, dp(20), dp(10));
         dockWrap.addView(dock);
         root.addView(dockWrap);
 
@@ -263,35 +274,50 @@ public class MainActivity extends Activity {
     }
 
     private void buildWidgetArea() {
-        LinearLayout row = row();
-        LinearLayout clock = glassPanel(95, 25);
-        clock.setPadding(dp(15), dp(12), dp(12), dp(12));
-        clockText = text("", 36, white, false);
-        clock.addView(clockText);
-        TextView sub = text("Local time", 11, Color.argb(220,255,255,255), false);
-        clock.addView(sub);
-        LinearLayout.LayoutParams left = new LinearLayout.LayoutParams(0, dp(116), 1.2f);
-        row.addView(clock, left);
+        LinearLayout cards = row();
+        cards.setGravity(Gravity.CENTER_VERTICAL);
 
-        LinearLayout right = glassPanel(82, 25);
-        right.setPadding(dp(14), dp(12), dp(10), dp(10));
-        right.addView(text("☀", 27, white, false));
-        right.addView(text("Weather", 14, white, true));
-        right.addView(text("Add a weather widget", 10, Color.argb(220,255,255,255), false));
-        LinearLayout.LayoutParams rightLp = new LinearLayout.LayoutParams(0, dp(116), 1);
-        rightLp.leftMargin = dp(9);
-        row.addView(right, rightLp);
-        homeContent.addView(row);
+        LinearLayout clock = glassPanel(92, 23);
+        clock.setPadding(dp(14), dp(9), dp(12), dp(8));
+        clock.addView(text("TIME", 9, Color.argb(210,255,255,255), true));
+        TextView clockPreview = text("", 27, white, false);
+        clock.addView(clockPreview);
+        clock.addView(text("Local time", 10, Color.argb(220,255,255,255), false));
+        LinearLayout.LayoutParams clockLp = new LinearLayout.LayoutParams(0, dp(91), 1);
+        cards.addView(clock, clockLp);
 
-        homeContent.addView(sectionTitle("Widgets"));
+        LinearLayout calendar = glassPanel(92, 23);
+        calendar.setPadding(dp(14), dp(9), dp(12), dp(8));
+        java.util.Calendar now = java.util.Calendar.getInstance();
+        calendar.addView(text(new SimpleDateFormat("EEEE", Locale.getDefault()).format(now.getTime()).toUpperCase(Locale.ROOT),
+            9, Color.argb(220,255,255,255), true));
+        calendar.addView(text(String.valueOf(now.get(java.util.Calendar.DAY_OF_MONTH)), 27, white, false));
+        calendar.addView(text(new SimpleDateFormat("MMMM yyyy", Locale.getDefault()).format(now.getTime()),
+            10, Color.argb(220,255,255,255), false));
+        LinearLayout.LayoutParams calLp = new LinearLayout.LayoutParams(0, dp(91), 1);
+        calLp.leftMargin = dp(9);
+        cards.addView(calendar, calLp);
+        homeContent.addView(cards);
+
         widgetShelf = column();
-        widgetShelf.setPadding(dp(4), dp(4), dp(4), dp(4));
+        widgetShelf.setPadding(0, dp(5), 0, 0);
         addSavedWidgets();
-        homeContent.addView(widgetShelf);
+        if (widgetShelf.getChildCount() > 0 &&
+            !(widgetShelf.getChildCount() == 1 && widgetShelf.getChildAt(0) instanceof TextView)) {
+            homeContent.addView(widgetShelf);
+        }
 
-        Button add = wideButton("+  Add widgets");
+        LinearLayout widgetActions = row();
+        widgetActions.setGravity(Gravity.CENTER_VERTICAL);
+        TextView label = text("Widgets", 13, white, true);
+        widgetActions.addView(label, new LinearLayout.LayoutParams(0, dp(35), 1));
+        TextView add = text("+ Add", 12, white, true);
+        add.setGravity(Gravity.CENTER);
+        add.setPadding(dp(12), dp(4), dp(12), dp(4));
+        add.setBackground(glass(100, 18));
         add.setOnClickListener(v -> pickWidget());
-        homeContent.addView(add);
+        widgetActions.addView(add, lp(74, 30));
+        homeContent.addView(widgetActions);
     }
 
     private void addSavedWidgets() {
@@ -367,48 +393,82 @@ public class MainActivity extends Activity {
     private LinearLayout appTile(ApplicationInfo info, String fallback, boolean dockTile) {
         LinearLayout tile = column();
         tile.setGravity(Gravity.CENTER);
+        tile.setPadding(dp(2), dp(2), dp(2), dp(1));
         ImageView icon = new ImageView(this);
         Drawable drawable = null;
+        String label = fallback;
         if (info != null) {
-            try { drawable = getPackageManager().getApplicationIcon(info); } catch (Exception ignored) {}
+            try {
+                drawable = getPackageManager().getApplicationIcon(info);
+                label = getPackageManager().getApplicationLabel(info).toString();
+            } catch (Exception ignored) {}
         }
         if (drawable != null) icon.setImageDrawable(drawable);
         else {
-            TextView placeholder = text(fallback.substring(0,1), 22, white, true);
+            TextView placeholder = text(fallback.substring(0,1).toUpperCase(Locale.ROOT), 22, white, true);
             placeholder.setGravity(Gravity.CENTER);
-            placeholder.setBackground(rounded(blue, 17));
-            tile.addView(placeholder, lp(dockTile ? 43 : 54, dockTile ? 43 : 54));
+            placeholder.setBackground(rounded(Color.rgb(76, 126, 214), 17));
+            tile.addView(placeholder, lp(dockTile ? 48 : 55, dockTile ? 48 : 55));
         }
         if (drawable != null) {
             icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            tile.addView(icon, lp(dockTile ? 43 : 56, dockTile ? 43 : 56));
+            icon.setBackground(rounded(Color.argb(50,255,255,255), 17));
+            icon.setClipToOutline(true);
+            tile.addView(icon, lp(dockTile ? 48 : 55, dockTile ? 48 : 55));
         }
         if (!dockTile) {
-            TextView label = text(fallback, 10, white, false);
-            label.setGravity(Gravity.CENTER);
-            label.setMaxLines(1);
-            tile.addView(label);
+            TextView caption = text(label, 10, white, false);
+            caption.setGravity(Gravity.CENTER);
+            caption.setMaxLines(1);
+            caption.setShadowLayer(2f, 0f, 1f, Color.argb(150,0,0,0));
+            tile.addView(caption, lp(-1, 20));
         }
-        if (info != null) tile.setOnClickListener(v -> launch(info.packageName));
-        else if (fallback.equals("Settings")) tile.setOnClickListener(v -> startActivity(new Intent(Settings.ACTION_SETTINGS)));
+        if (info != null) {
+            final String pkg = info.packageName;
+            tile.setOnClickListener(v -> launch(pkg));
+            tile.setOnLongClickListener(v -> {
+                Intent details = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                details.setData(android.net.Uri.parse("package:" + pkg));
+                try { startActivity(details); } catch (Exception ignored) {}
+                return true;
+            });
+        } else if (fallback.equals("Settings")) {
+            tile.setOnClickListener(v -> startActivity(new Intent(Settings.ACTION_SETTINGS)));
+        }
         return tile;
     }
 
     private void addFavouriteGrid() {
         GridLayout grid = new GridLayout(this);
         grid.setColumnCount(4);
-        String[][] favourites = {
-            {"Phone", "com.google.android.dialer"}, {"Messages", "com.google.android.apps.messaging"},
-            {"Camera", "com.android.camera2"}, {"Photos", "com.google.android.apps.photos"},
-            {"Chrome", "com.android.chrome"}, {"Maps", "com.google.android.apps.maps"},
-            {"Music", "com.google.android.apps.youtube.music"}, {"Settings", "com.android.settings"}
+        grid.setUseDefaultMargins(false);
+        String[] priority = {
+            "com.google.android.dialer", "com.google.android.apps.messaging",
+            "com.android.camera2", "com.google.android.apps.photos",
+            "com.android.chrome", "com.google.android.apps.maps",
+            "com.google.android.youtube", "com.android.settings",
+            "com.google.android.calendar", "com.google.android.apps.youtube.music",
+            "com.google.android.gm", "com.google.android.contacts",
+            "com.google.android.keep", "com.google.android.videos",
+            "com.google.android.apps.docs", "com.google.android.apps.tachyon"
         };
-        for (String[] item : favourites) {
-            LinearLayout tile = appTile(findApp(item[1]), item[0], false);
+        List<ApplicationInfo> selected = new ArrayList<>();
+        for (String pkg : priority) {
+            ApplicationInfo info = findApp(pkg);
+            if (info != null && !selected.contains(info)) selected.add(info);
+        }
+        for (ApplicationInfo info : apps) {
+            if (selected.size() >= 16) break;
+            if (!selected.contains(info)) selected.add(info);
+        }
+        for (ApplicationInfo info : selected) {
+            String name = getPackageManager().getApplicationLabel(info).toString();
+            LinearLayout tile = appTile(info, name, false);
             GridLayout.LayoutParams p = new GridLayout.LayoutParams();
             p.width = 0;
-            p.height = dp(88);
+            p.height = dp(78);
             p.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
+            p.setMargins(dp(1), dp(2), dp(1), dp(3));
             grid.addView(tile, p);
         }
         homeContent.addView(grid);
@@ -417,21 +477,25 @@ public class MainActivity extends Activity {
     private Button roundButton(String label, int size) {
         Button b = new Button(this);
         b.setText(label);
-        b.setTextSize(19);
+        b.setTextSize(18);
         b.setTextColor(white);
         b.setAllCaps(false);
+        b.setMinWidth(0);
+        b.setMinHeight(0);
         b.setPadding(0, 0, 0, 0);
-        b.setBackground(glass(105, 30));
+        b.setBackground(glass(125, 24));
         return b;
     }
 
     private Button wideButton(String label) {
         Button b = new Button(this);
         b.setText(label);
-        b.setTextSize(14);
+        b.setTextSize(13);
         b.setTextColor(white);
         b.setAllCaps(false);
-        b.setBackground(glass(112, 20));
+        b.setMinHeight(0);
+        b.setPadding(dp(12), 0, dp(12), 0);
+        b.setBackground(glass(118, 22));
         return b;
     }
 
@@ -580,15 +644,20 @@ public class MainActivity extends Activity {
 
     private void showIslandPanel() {
         LinearLayout panel = column();
-        panel.setPadding(dp(20), dp(18), dp(20), dp(18));
-        panel.setBackground(rounded(Color.rgb(8, 10, 16), 28));
-        panel.addView(text("Wonder Dynamic Island", 19, white, true));
-        panel.addView(text("Tap for quick access. Live music and notification activities are planned for a later build.", 12,
-            Color.LTGRAY, false));
-        Button b = wideButton("Open Control Centre");
-        b.setOnClickListener(v -> { });
-        panel.addView(b);
-        new AlertDialog.Builder(this).setView(panel).setPositiveButton("Close", null).show();
+        panel.setPadding(dp(22), dp(20), dp(22), dp(20));
+        panel.setBackground(rounded(Color.rgb(7, 9, 15), 30));
+        panel.addView(text("Wonder Island", 20, white, true));
+        panel.addView(text("A compact activity surface. Live media and notification activities require additional Android permissions and are not faked in this build.",
+            12, Color.LTGRAY, false));
+        Button close = wideButton("Done");
+        panel.addView(close, lp(-1, 44));
+        AlertDialog dialog = new AlertDialog.Builder(this).setView(panel).create();
+        close.setOnClickListener(v -> dialog.dismiss());
+        dialog.show();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+            dialog.getWindow().setLayout(getResources().getDisplayMetrics().widthPixels - dp(42), -2);
+        }
     }
 
     private void showSettings() {
@@ -598,26 +667,29 @@ public class MainActivity extends Activity {
         applyBackdrop(root);
         setContentView(root);
         LinearLayout page = column();
-        page.setPadding(dp(22), dp(42), dp(22), dp(20));
-        page.addView(text("Settings", 30, white, true));
-        page.addView(text("Wonder Launcher · DEV BUILD V2", 12, Color.argb(220,255,255,255), false));
+        page.setPadding(dp(22), dp(40), dp(22), dp(18));
+        page.addView(text("Settings", 29, white, true));
+        page.addView(text("Wonder Launcher  ·  DEV BUILD V3", 11, Color.argb(220,255,255,255), false));
         ScrollView scroll = new ScrollView(this);
         LinearLayout items = column();
-        items.setPadding(0, dp(12), 0, dp(12));
-        addSetting(items, "Appearance", "Liquid Glass-inspired materials and wallpaper", () -> showAppearance());
-        addSetting(items, "Widgets", "Add and manage Android home-screen widgets", () -> { showHome(); pickWidget(); });
-        addSetting(items, "App Library", "Search and launch installed apps", () -> showDrawer(""));
-        addSetting(items, "Control Centre", "Brightness, volume and connectivity shortcuts", () -> showControlCentre());
-        addSetting(items, "Android system settings", "Manage permissions and device settings", () -> startActivity(new Intent(Settings.ACTION_SETTINGS)));
-        addSetting(items, "Set default launcher", "Choose Wonder Launcher as your Home app", () -> {
+        items.setPadding(0, dp(14), 0, dp(14));
+        addSetting(items, "Appearance", "Clear, regular and tinted glass styles", () -> showAppearance());
+        addSetting(items, "Widgets", "Add, display and manage Android widgets", () -> { showHome(); pickWidget(); });
+        addSetting(items, "App Library", "Search every installed app", () -> showDrawer(""));
+        addSetting(items, "Control Centre", "Brightness, media volume and system shortcuts", () -> showControlCentre());
+        addSetting(items, "Wallpaper", "Choose a wallpaper for the home screen", () -> {
+            try { startActivity(new Intent(Intent.ACTION_SET_WALLPAPER)); } catch (Exception ignored) {}
+        });
+        addSetting(items, "Default launcher", "Set Wonder Launcher as your Home app", () -> {
             try { startActivity(new Intent(Settings.ACTION_HOME_SETTINGS)); }
             catch (Exception e) { startActivity(new Intent(Settings.ACTION_SETTINGS)); }
         });
+        addSetting(items, "Android settings", "Open the device's system settings", () -> startActivity(new Intent(Settings.ACTION_SETTINGS)));
         scroll.addView(items);
         page.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
-        Button back = wideButton("‹  Back to Home");
+        Button back = wideButton("‹   Home");
         back.setOnClickListener(v -> showHome());
-        page.addView(back);
+        page.addView(back, lp(-1, 46));
         root.addView(page);
     }
 
@@ -633,11 +705,11 @@ public class MainActivity extends Activity {
     }
 
     private void showAppearance() {
-        String[] options = {"Wallpaper colours (system wallpaper)", "Glass panels: balanced", "Glass panels: stronger"};
-        new AlertDialog.Builder(this).setTitle("Appearance")
+        String[] options = {"Clear glass", "Regular glass", "Tinted glass"};
+        new AlertDialog.Builder(this).setTitle("Glass appearance")
             .setItems(options, (d, which) -> {
-                prefs.edit().putInt("glass_strength", which).apply();
-                Toast.makeText(this, "Appearance preference saved.", Toast.LENGTH_SHORT).show();
+                prefs.edit().putInt("glass_style", which).apply();
+                Toast.makeText(this, options[which] + " applied.", Toast.LENGTH_SHORT).show();
                 showHome();
             }).setNegativeButton("Cancel", null).show();
     }
